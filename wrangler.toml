@@ -1,0 +1,66 @@
+name = "cloudflare-native-pds"
+main = "src/worker.ts"
+compatibility_date = "2024-09-27"
+nodejs_compat = true
+workers_dev = true
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cloudflareNativePds"
+database_id = "00000000-0000-0000-0000-000000000000" # replace with real ID
+
+[[r2_buckets]]
+binding = "BLOB_BUCKET"
+bucket_name = "cloudflare-native-pds"
+preview_bucket_name = "cloudflare-native-pds-preview"
+
+[[queues.producers]]
+binding = "TASK_QUEUE"
+queue = "cloudflare-native-pds-tasks"
+
+[[queues.consumers]]
+queue = "cloudflare-native-pds-tasks"
+
+[[durable_objects.bindings]]
+name = "REPO_COORDINATOR"
+class_name = "RepoCoordinatorDurableObject"
+
+[[durable_objects.bindings]]
+name = "SEQUENCER"
+class_name = "SequencerDurableObject"
+
+[[durable_objects.bindings]]
+name = "MAINTENANCE"
+class_name = "MaintenanceDurableObject"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["RepoCoordinatorDurableObject", "SequencerDurableObject", "MaintenanceDurableObject"]
+
+[vars]
+PDS_HOSTNAME = ""
+OAUTH_PROVIDER = "github"
+
+[env.staging]
+workers_dev = true
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "cloudflareNativePdsStaging"
+database_id = "00000000-0000-0000-0000-000000000000" # staging placeholder
+
+[[env.staging.r2_buckets]]
+binding = "BLOB_BUCKET"
+bucket_name = "cloudflare-native-pds-staging"
+preview_bucket_name = "cloudflare-native-pds-staging-preview"
+
+[[env.staging.queues.producers]]
+binding = "TASK_QUEUE"
+queue = "cloudflare-native-pds-tasks-staging"
+
+[[env.staging.queues.consumers]]
+queue = "cloudflare-native-pds-tasks-staging"
+script_name = "cloudflare-native-pds"
